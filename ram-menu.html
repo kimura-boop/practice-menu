@@ -107,11 +107,12 @@
   .btn-ghost{background:var(--court-2); color:var(--ink); border:1px solid var(--line); flex:0 0 84px;}
 
   /* --- Tag management view --- */
-  .taginput-row{display:flex; gap:8px; margin-bottom:16px;}
+  .taginput-row{display:flex; flex-direction:column; gap:8px; margin-bottom:16px;}
   #newTagInput{flex:1; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:14px;}
   #newTagInput::placeholder{color:var(--muted);}
-  #newTagCategory{flex:0 0 118px; padding:0 8px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:12.5px; font-weight:700;}
-  #addTagBtn{padding:0 18px; border-radius:10px; border:none; background:var(--orange); color:#fff; font-weight:800; font-size:14px;}
+  #newTagCategory{width:100%; padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:13.5px; font-weight:700;}
+  #tagListFilter{width:100%; padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:13.5px; font-weight:700; margin-bottom:12px;}
+  #addTagBtn{padding:12px 18px; border-radius:10px; border:none; background:var(--orange); color:#fff; font-weight:800; font-size:14px; width:100%;}
 
   #tagList{list-style:none; margin:0; padding:0;}
   #tagList li{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line);}
@@ -179,6 +180,9 @@
       <select id="newTagCategory"></select>
       <button id="addTagBtn">追加</button>
     </div>
+
+    <div class="block-label" style="margin-top:22px;">タグ一覧</div>
+    <select id="tagListFilter"></select>
     <ul id="tagList"></ul>
     <div class="resetrow">
       <button id="resetTagsBtn">初期のタグ一覧に戻す</button>
@@ -471,12 +475,31 @@ function populateCategorySelect(){
     opt.textContent = g.name;
     sel.appendChild(opt);
   });
+
+  const filterSel = document.getElementById('tagListFilter');
+  filterSel.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = '__all__';
+  allOpt.textContent = 'すべて表示';
+  filterSel.appendChild(allOpt);
+  TAG_GROUPS.forEach(g=>{
+    const opt = document.createElement('option');
+    opt.value = g.name;
+    opt.textContent = g.name;
+    filterSel.appendChild(opt);
+  });
+  filterSel.addEventListener('change', renderTagList);
 }
 
 function renderTagList(){
   const list = document.getElementById('tagList');
   list.innerHTML = '';
-  presetTags.forEach((tag, idx)=>{
+  const filterVal = document.getElementById('tagListFilter').value || '__all__';
+  const tagsToShow = filterVal === '__all__'
+    ? presetTags
+    : presetTags.filter(t => categoryOf(t).name === filterVal);
+
+  tagsToShow.forEach((tag)=>{
     const li = document.createElement('li');
     const span = document.createElement('span');
     span.className = 'tagtxt';
@@ -493,7 +516,8 @@ function renderTagList(){
       const trimmed = next.trim();
       if(!trimmed) return;
       renameTagInGroups(tag, trimmed);
-      presetTags[idx] = trimmed;
+      const idx = presetTags.indexOf(tag);
+      if(idx > -1) presetTags[idx] = trimmed;
       saveTags();
       renderPalette();
       renderTagList();
@@ -503,7 +527,8 @@ function renderTagList(){
     delBtn.textContent = '削除';
     delBtn.addEventListener('click', ()=>{
       removeTagFromGroups(tag);
-      presetTags.splice(idx,1);
+      const idx = presetTags.indexOf(tag);
+      if(idx > -1) presetTags.splice(idx,1);
       saveTags();
       renderPalette();
       renderTagList();
