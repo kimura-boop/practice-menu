@@ -112,7 +112,7 @@
   #newTagInput::placeholder{color:var(--muted);}
   #newTagCategory{width:100%; padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:13.5px; font-weight:700;}
   #tagListFilter{width:100%; padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:13.5px; font-weight:700; margin-bottom:12px;}
-  #addTagBtn{padding:12px 18px; border-radius:10px; border:none; background:var(--orange); color:#fff; font-weight:800; font-size:14px; width:100%;}
+  #addTagBtn{padding:12px 0; border-radius:10px; border:none; background:var(--orange); color:#fff; font-weight:800; font-size:14px; width:33%; align-self:flex-start;}
 
   #tagList{list-style:none; margin:0; padding:0;}
   #tagList li{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line);}
@@ -176,8 +176,8 @@
     <div class="bottomlink" id="goBuilderBtn" style="margin-bottom:18px;">‹ メニュー作成に戻る</div>
     <div class="block-label">よく使うタグを登録</div>
     <div class="taginput-row">
-      <input id="newTagInput" placeholder="新しいタグを入力 (例: 3ptシューティング)" />
       <select id="newTagCategory"></select>
+      <input id="newTagInput" placeholder="新しいタグを入力 (例: 3ptシューティング)" />
       <button id="addTagBtn">追加</button>
     </div>
 
