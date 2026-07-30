@@ -112,7 +112,7 @@
   #newTagInput::placeholder{color:var(--muted);}
   #newTagCategory{width:100%; padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:13.5px; font-weight:700;}
   #tagListFilter{width:100%; padding:11px 10px; border-radius:10px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:13.5px; font-weight:700; margin-bottom:12px;}
-  #addTagBtn{padding:12px 0; border-radius:10px; border:none; background:var(--orange); color:#fff; font-weight:800; font-size:14px; width:33%; align-self:center;}
+  #addTagBtn, #addTagBtn2{padding:12px 0; border-radius:10px; border:none; background:var(--orange); color:#fff; font-weight:800; font-size:14px; width:33%; align-self:center;}
 
   #tagList{list-style:none; margin:0; padding:0;}
   #tagList li{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line);}
@@ -177,14 +177,7 @@
 
   <section id="view-tags">
     <div class="bottomlink" id="goBuilderBtn" style="margin-bottom:18px;">‹ メニュー作成に戻る</div>
-    <div class="block-label">よく使うタグを登録</div>
-    <div class="taginput-row">
-      <select id="newTagCategory"></select>
-      <input id="newTagInput" placeholder="新しいタグを入力 (例: 3ptシューティング)" />
-      <button id="addTagBtn">追加</button>
-    </div>
-
-    <div class="block-label" style="margin-top:22px;">タグ一覧</div>
+    <div class="block-label">タグ一覧</div>
     <select id="tagListFilter"></select>
     <ul id="tagList"></ul>
     <div class="resetrow">
@@ -483,16 +476,13 @@ document.getElementById('closePreviewBtn').addEventListener('click', ()=>{
 
 // ---------- Tag management view ----------
 function populateCategorySelect(){
-  const sel = document.getElementById('newTagCategory');
   const sel2 = document.getElementById('newTagCategory2');
-  [sel, sel2].forEach(s=>{
-    s.innerHTML = '';
-    TAG_GROUPS.forEach(g=>{
-      const opt = document.createElement('option');
-      opt.value = g.name;
-      opt.textContent = g.name;
-      s.appendChild(opt);
-    });
+  sel2.innerHTML = '';
+  TAG_GROUPS.forEach(g=>{
+    const opt = document.createElement('option');
+    opt.value = g.name;
+    opt.textContent = g.name;
+    sel2.appendChild(opt);
   });
 
   const filterSel = document.getElementById('tagListFilter');
@@ -560,12 +550,6 @@ function renderTagList(){
   });
 }
 
-document.getElementById('addTagBtn').addEventListener('click', ()=>{
-  registerNewTag(document.getElementById('newTagInput'), document.getElementById('newTagCategory'));
-});
-document.getElementById('newTagInput').addEventListener('keydown', (e)=>{
-  if(e.key === 'Enter'){ document.getElementById('addTagBtn').click(); }
-});
 
 document.getElementById('resetTagsBtn').addEventListener('click', ()=>{
   if(!confirm('登録したタグを削除して、初期状態に戻します。よろしいですか？')) return;
