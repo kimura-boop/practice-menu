@@ -378,6 +378,8 @@ function renderPaletteChips(){
     ghostClass:'dragging',
     onEnd: ()=>{
       const newOrder = Array.from(wrap.children).map(c=>c.dataset.tag);
+      const g = TAG_GROUPS.find(x => x.name === groupForSort);
+      if(g) g.tags = newOrder.slice();
       const indices = [];
       presetTags.forEach((t,i)=>{ if(categoryOf(t).name === groupForSort) indices.push(i); });
       indices.forEach((idx,i)=>{ presetTags[idx] = newOrder[i]; });
