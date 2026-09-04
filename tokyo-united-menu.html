@@ -203,30 +203,26 @@
 
 <script>
 const TAG_GROUPS = [
-  { name: "Warming up", color: "var(--cat-common)", tags: [
-    "WARM UP","ZIGZAG","2 AND A HALF","CONDITIONING DRILL"
-  ]},
-  { name: "Offensive Skills", color: "var(--cat-off)", tags: [
-    "HANDLING AND FINISHING DRILL"
-  ]},
-  { name: "Defensive Skills", color: "var(--cat-def)", tags: [
+  { name: "共通", color: "var(--cat-common)", tags: [
+    "WARM UP","ZIGZAG","2 AND A HALF","CONDITIONING DRILL",
+    "HANDLING AND FINISHING DRILL",
     "SPAIN PICK DEFENSE","SPAIN PICK DEFENSE DRILL","PIN DOWN, BALL SCREEN DEFENSE",
     "DHO, BALL SCREEN DEFENSE","BALL SCREEN DEFENSE","PEEL SWITCH DEFENSE DRILL",
     "CLOSE OUT DRILL","CLOSE OUT","ROTATION DRILL","BOX OUT DRILL",
-    "1 ON 1 DEFENSE DRILL","DEFENSIVE DRILL","GUARDS AND BIGS","4 ON 4 SHELL","5 ON 5 SHELL"
-  ]},
-  { name: "Competitive Drills", color: "var(--cat-comp)", tags: [
-    "3 ON 2, 2 ON 1","4 ON 4 FULL COURT (OUT NUMBER)"
-  ]},
-  { name: "Shooting Drills", color: "var(--cat-shoot)", tags: [
+    "1 ON 1 DEFENSE DRILL","DEFENSIVE DRILL","GUARDS AND BIGS","4 ON 4 SHELL","5 ON 5 SHELL",
+    "3 ON 2, 2 ON 1","4 ON 4 FULL COURT (OUT NUMBER)",
     "2 MAN TRANSITION SHOOTING","10 SPOT SHOOTING","TEAM SHOOTING",
     "PICK AND ROLL SHOOTING","P&R SHOOTING","WING AND CORNER SHOOTING",
-    "CONDITIONING SHOOTING","3 MAN 5 BALL"
-  ]},
-  { name: "Tactics", color: "var(--cat-tac)", tags: [
+    "CONDITIONING SHOOTING","3 MAN 5 BALL",
     "WALK THROUGH SET PLAYS","WALK THROUGH SOB","WALK THROUGH BOB VS ZONE",
     "WALK THROUGH SET PLAY, BOB","5 ON 5 HALF COURT","5 ON 5 FULL COURT","5 ON 0","HUDDLE"
-  ]}
+  ]},
+  { name: "Warming up", color: "var(--cat-common)", tags: [] },
+  { name: "Offensive Skills", color: "var(--cat-off)", tags: [] },
+  { name: "Defensive Skills", color: "var(--cat-def)", tags: [] },
+  { name: "Competitive Drills", color: "var(--cat-comp)", tags: [] },
+  { name: "Shooting Drills", color: "var(--cat-shoot)", tags: [] },
+  { name: "Tactics", color: "var(--cat-tac)", tags: [] }
 ];
 
 const DEFAULT_TAGS = TAG_GROUPS.flatMap(g => g.tags);
