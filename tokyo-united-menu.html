@@ -44,6 +44,7 @@
     --cat-off:#37b5e9;
     --cat-def:#175e8c;
     --cat-comp:#2fb872;
+    --cat-shoot:#d9a441;
     --cat-tac:#1a1a1a;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -202,28 +203,29 @@
 
 <script>
 const TAG_GROUPS = [
-  { name: "共通", color: "var(--cat-common)", tags: [
-    "W-up"
+  { name: "Warming up", color: "var(--cat-common)", tags: [
+    "WARM UP","ZIGZAG","2 AND A HALF","CONDITIONING DRILL"
   ]},
   { name: "Offensive Skills", color: "var(--cat-off)", tags: [
-    "Handle & Footwork","Passing","Running shot","Post Drills","Tap・Rebound",
-    "Alley-oop","Floater Finishing","Contact Finish","Handoff Catch & Go Attack",
-    "Catch and Pivot","Pull up Jumper","Tow-man Fast Break","Hook Pass",
-    "HC 4-0 Shooting","Zone attack shooting","FC Shooting Drill","Buzzer Beater","Lakers"
+    "HANDLING AND FINISHING DRILL"
   ]},
   { name: "Defensive Skills", color: "var(--cat-def)", tags: [
-    "Shiranui Shuffle","Sidekick","Box-out","Loose-ball","Mirror Drill","Pack Man",
-    "Dash&Back","Peel switch","Run and Jump Switch","Pass Cut","Sticking",
-    "Help and Recovery","Shot Block","Post Defense","Black 1","Rim Run","Slip Front"
+    "SPAIN PICK DEFENSE","SPAIN PICK DEFENSE DRILL","PIN DOWN, BALL SCREEN DEFENSE",
+    "DHO, BALL SCREEN DEFENSE","BALL SCREEN DEFENSE","PEEL SWITCH DEFENSE DRILL",
+    "CLOSE OUT DRILL","CLOSE OUT","ROTATION DRILL","BOX OUT DRILL",
+    "1 ON 1 DEFENSE DRILL","DEFENSIVE DRILL","GUARDS AND BIGS","4 ON 4 SHELL","5 ON 5 SHELL"
   ]},
   { name: "Competitive Drills", color: "var(--cat-comp)", tags: [
-    "Jungle","Passing down","Paint 1on1","Contact 1on1","Closeout 1on1","Deny 1on1",
-    "HC 1on1","FC 1on1","HC 2on2","FC 2on2","HC 3on3","FC 3on3","HC 4on4","Break 4on4",
-    "HC 5on5","FC 5on5","Break 5on5","HC 4on5","HC 5on4","HC 1on2","FC 1on2",
-    "First to X points game"
+    "3 ON 2, 2 ON 1","4 ON 4 FULL COURT (OUT NUMBER)"
+  ]},
+  { name: "Shooting Drills", color: "var(--cat-shoot)", tags: [
+    "2 MAN TRANSITION SHOOTING","10 SPOT SHOOTING","TEAM SHOOTING",
+    "PICK AND ROLL SHOOTING","P&R SHOOTING","WING AND CORNER SHOOTING",
+    "CONDITIONING SHOOTING","3 MAN 5 BALL"
   ]},
   { name: "Tactics", color: "var(--cat-tac)", tags: [
-    "BOB","SOB","HC 5-0 Walk-through","HC 5-0 Execution"
+    "WALK THROUGH SET PLAYS","WALK THROUGH SOB","WALK THROUGH BOB VS ZONE",
+    "WALK THROUGH SET PLAY, BOB","5 ON 5 HALF COURT","5 ON 5 FULL COURT","5 ON 0","HUDDLE"
   ]}
 ];
 
