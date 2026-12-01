@@ -173,6 +173,13 @@
   #purposeSheet .sheet-sub{font-size:12px; color:var(--muted); font-weight:600; margin-bottom:12px;}
   #purposeSheet .sheet-check{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--ink); margin-top:14px;}
   #purposeSheet .sheet-btns{display:flex; gap:10px; margin-top:16px;}
+
+  /* --- 指導対象 --- */
+  #targetRow{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0 0 12px;}
+  #targetRow .tg-label{font-size:11px; font-weight:900; color:var(--muted); letter-spacing:.06em; margin-right:2px;}
+  #targetRow .tg{font-size:11.5px; font-weight:900; padding:4px 7px 3px; border-radius:12px; border:1.5px solid var(--tc); color:var(--tc); background:#fff; cursor:pointer; user-select:none; line-height:1.2;}
+  #targetRow .tg.on{background:var(--tc); color:#fff;}
+  #targetRow .tg-sep{width:1px; height:16px; background:var(--paper-line); margin:0 2px;}
 </style>
 </head>
 <body>
@@ -191,6 +198,7 @@
         <div id="titleRow">
           <input id="menuTitle" placeholder="例: 7/15(水) 練習メニュー" />
         </div>
+        <div id="targetRow"></div>
         <ul id="sequenceList"></ul>
         <div id="emptySeq">タグをタップして追加してください</div>
         <div id="purposeSummary"></div>
@@ -841,6 +849,45 @@ function setDefaultTitle(){
   const titleEl = document.getElementById('menuTitle');
   titleEl.value = `${d.getMonth()+1}/${d.getDate()}(${days[d.getDay()]}) Practice Menu`;
 }
+
+// ---------- 指導対象 ----------
+const TARGET_AGES = ['U9','U10','U12','U15'];
+const TARGET_GENDERS = [{v:'男子', c:'#1f5fd1'}, {v:'女子', c:'#e0457b'}];
+const TARGET_KEY = 'bjPracticeMenuTarget_bja';
+let target = { ages:[], genders:[] };
+try{ const t = JSON.parse(localStorage.getItem(TARGET_KEY)||'null'); if(t) target = t; }catch(e){}
+
+function renderTarget(){
+  const row = document.getElementById('targetRow');
+  row.innerHTML = '';
+  const any = target.ages.length || target.genders.length;
+  const lab = document.createElement('span');
+  lab.className = 'tg-label' + (any ? '' : ' no-export');
+  lab.textContent = '対象';
+  row.appendChild(lab);
+  const mk = (val, color, list)=>{
+    const on = list.includes(val);
+    const b = document.createElement('span');
+    b.className = 'tg' + (on ? ' on' : ' no-export');
+    b.textContent = val;
+    b.style.setProperty('--tc', color);
+    b.addEventListener('click', ()=>{
+      const i = list.indexOf(val);
+      if(i > -1) list.splice(i,1); else list.push(val);
+      target.ages = TARGET_AGES.filter(a => target.ages.includes(a));
+      target.genders = TARGET_GENDERS.map(g=>g.v).filter(g => target.genders.includes(g));
+      try{ localStorage.setItem(TARGET_KEY, JSON.stringify(target)); }catch(e){}
+      renderTarget();
+    });
+    return b;
+  };
+  TARGET_AGES.forEach(a => row.appendChild(mk(a, '#1a1a1a', target.ages)));
+  const sep = document.createElement('span');
+  sep.className = 'tg-sep' + ((target.ages.length && target.genders.length) ? '' : ' no-export');
+  row.appendChild(sep);
+  TARGET_GENDERS.forEach(g => row.appendChild(mk(g.v, g.c, target.genders)));
+}
+renderTarget();
 
 renderLegend();
 newTagPurposeGetter = renderPicker(document.getElementById('newTagPurposes'), []);
