@@ -136,6 +136,43 @@
   #previewOverlay .previewHint b{color:var(--orange);}
   #previewImg{max-width:100%; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.4);}
   #closePreviewBtn{margin-top:18px; padding:12px 28px; border-radius:22px; border:1px solid var(--line); background:var(--court-2); color:var(--ink); font-size:14px; font-weight:700;}
+
+  /* --- Purpose (強化カテゴリー) --- */
+  .tile{cursor:pointer;}
+  .tile .badges{display:inline-flex; flex-wrap:wrap; gap:3px; margin-left:6px; vertical-align:middle;}
+  .pb{display:inline-block; font-size:10px; font-weight:900; letter-spacing:.03em; color:#fff; padding:3px 6px 2px; border-radius:4px; line-height:1.2;}
+  .pb-add{display:inline-block; font-size:10px; font-weight:800; color:#9a9a9e; border:1px dashed #b8b8bc; padding:2px 6px 1px; border-radius:4px; line-height:1.2;}
+
+  #purposeSummary{margin-top:16px; padding-top:12px; border-top:1px dashed var(--paper-line); display:none;}
+  #purposeSummary .ps-title{font-size:11.5px; font-weight:900; letter-spacing:.06em; color:var(--muted); margin-bottom:8px;}
+  #purposeSummary .ps-bar{display:flex; height:10px; border-radius:5px; overflow:hidden; background:#ececee; margin-bottom:10px;}
+  #purposeSummary .ps-bar span{display:block; height:100%;}
+  #purposeSummary .ps-legend{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px;}
+  #purposeSummary .ps-item{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--ink);}
+  #purposeSummary .ps-item.zero{opacity:.32;}
+  #purposeSummary .ps-dot{width:10px; height:10px; border-radius:3px; flex:none;}
+  #purposeSummary .ps-name{flex:1;}
+  #purposeSummary .ps-num{font-variant-numeric:tabular-nums;}
+
+  .purpose-picker{display:flex; flex-wrap:wrap; gap:6px;}
+  .purpose-picker .pp{padding:8px 11px; border-radius:16px; font-size:12.5px; font-weight:800; border:1.5px solid var(--pc); color:var(--pc); background:#fff; cursor:pointer; user-select:none;}
+  .purpose-picker .pp.on{background:var(--pc); color:#fff;}
+  .picker-label{font-size:12px; font-weight:700; color:var(--muted); margin:2px 2px -2px;}
+
+  .legend-row{display:flex; flex-wrap:wrap; gap:6px 10px; justify-content:center; margin:10px 0 0;}
+  .legend-row .lg{display:flex; align-items:center; gap:4px; font-size:11px; font-weight:700; color:var(--muted);}
+
+  #tagList li{flex-wrap:wrap;}
+  #tagList .tagmain{flex:1; min-width:0;}
+  #tagList .tagmain .badges{display:flex; flex-wrap:wrap; gap:3px; margin-top:4px;}
+
+  #purposeSheet{position:fixed; inset:0; background:rgba(10,12,16,.55); z-index:90; display:none; align-items:flex-end; justify-content:center;}
+  #purposeSheet.show{display:flex;}
+  #purposeSheet .sheet{background:#fff; width:100%; max-width:520px; border-radius:16px 16px 0 0; padding:18px 16px 22px;}
+  #purposeSheet .sheet-title{font-size:16px; font-weight:900; margin-bottom:4px; word-break:break-word;}
+  #purposeSheet .sheet-sub{font-size:12px; color:var(--muted); font-weight:600; margin-bottom:12px;}
+  #purposeSheet .sheet-check{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--ink); margin-top:14px;}
+  #purposeSheet .sheet-btns{display:flex; gap:10px; margin-top:16px;}
 </style>
 </head>
 <body>
@@ -156,9 +193,11 @@
         </div>
         <ul id="sequenceList"></ul>
         <div id="emptySeq">タグをタップして追加してください</div>
+        <div id="purposeSummary"></div>
       </div>
     </div>
-    <div class="hint" style="text-align:center;">※ タイルをドラッグすると並び替えできます。</div>
+    <div class="legend-row" id="legendRow"></div>
+    <div class="hint" style="text-align:center;">※ タイルをドラッグすると並び替えできます。<br>※ タイルをタップすると強化カテゴリーを変更できます。</div>
 
     <div class="block-label" style="margin-top:22px;">カテゴリを選んでタグを追加</div>
     <div id="groupNav"></div>
@@ -169,6 +208,8 @@
     <div class="taginput-row">
       <select id="newTagCategory2"></select>
       <input id="newTagInput2" placeholder="新しいタグを入力 (例: 3ptシューティング)" />
+      <div class="picker-label">強化カテゴリー（複数選択可）</div>
+      <div class="purpose-picker" id="newTagPurposes"></div>
       <button id="addTagBtn2">追加</button>
     </div>
 
@@ -193,6 +234,19 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div id="purposeSheet">
+  <div class="sheet">
+    <div class="sheet-title" id="sheetTitle"></div>
+    <div class="sheet-sub">どれを強化・改善するメニューか選択してください（複数可）</div>
+    <div class="purpose-picker" id="sheetPicker"></div>
+    <label class="sheet-check" id="sheetSaveDefaultRow"><input type="checkbox" id="sheetSaveDefault" checked> 次回からもこの設定を使う</label>
+    <div class="sheet-btns">
+      <button class="btn btn-ghost" id="sheetCancel" style="flex:1;">キャンセル</button>
+      <button class="btn btn-primary" id="sheetOk">決定</button>
+    </div>
+  </div>
+</div>
 
 <div id="previewOverlay">
   <div class="previewHint">画像を<b>長押し</b>して「写真に追加」を選ぶとカメラロールに保存されます</div>
@@ -227,6 +281,79 @@ const TAG_GROUPS = [
   ]}
 ];
 
+// ---------- 強化カテゴリー ----------
+const PURPOSES = [
+  { code:'FUND', label:'Fundamental',      color:'#2e9e62' },
+  { code:'OF',   label:'OF',               color:'#e2231a' },
+  { code:'DF',   label:'DF',               color:'#1f5fd1' },
+  { code:'TROF', label:'TROF',             color:'#f08a1c' },
+  { code:'TRDF', label:'TRDF',             color:'#1fa3c4' },
+  { code:'GP',   label:'Game Preparation', color:'#7b4bd6' }
+];
+const PURPOSE_BY_CODE = Object.fromEntries(PURPOSES.map(p=>[p.code,p]));
+const PURPOSE_ORDER = PURPOSES.map(p=>p.code);
+function sortCodes(arr){ return PURPOSE_ORDER.filter(c => arr.includes(c)); }
+
+// 初期設定（タグ管理・タイルのタップでいつでも変更可）
+const DEFAULT_PURPOSE_MAP = {
+  "W-up":["FUND"],
+  "Handle & Footwork":["FUND"], "Passing":["FUND"], "Running shot":["FUND"], "Post Drills":["FUND"],
+  "Tap・Rebound":["FUND"], "Alley-oop":["FUND"], "Floater Finishing":["FUND"], "Contact Finish":["FUND"],
+  "Handoff Catch & Go Attack":["FUND","OF"], "Catch and Pivot":["FUND"], "Pull up Jumper":["FUND"],
+  "Tow-man Fast Break":["TROF"], "Hook Pass":["FUND"], "HC 4-0 Shooting":["OF"],
+  "Zone attack shooting":["OF"], "FC Shooting Drill":["TROF"], "Buzzer Beater":["GP"], "Lakers":["TROF"],
+  "Shiranui Shuffle":["FUND","DF"], "Sidekick":["FUND","DF"], "Box-out":["DF"], "Loose-ball":["FUND","DF"],
+  "Mirror Drill":["FUND","DF"], "Pack Man":["FUND","DF"], "Dash&Back":["TRDF"], "Peel switch":["TRDF"],
+  "Run and Jump Switch":["DF"], "Pass Cut":["DF"], "Sticking":["DF"], "Help and Recovery":["DF"],
+  "Shot Block":["DF"], "Post Defense":["DF"], "Black 1":["DF"], "Rim Run":["TROF"], "Slip Front":["DF"],
+  "Jungle":["FUND"], "Passing down":["FUND"], "Paint 1on1":["OF","DF"], "Contact 1on1":["OF","DF"],
+  "Closeout 1on1":["OF","DF"], "Deny 1on1":["OF","DF"], "HC 1on1":["OF","DF"], "FC 1on1":["TROF","TRDF"],
+  "HC 2on2":["OF","DF"], "FC 2on2":["TROF","TRDF"], "HC 3on3":["OF","DF"], "FC 3on3":["TROF","TRDF"],
+  "HC 4on4":["OF","DF"], "Break 4on4":["TROF","TRDF"], "HC 5on5":["OF","DF"], "FC 5on5":["OF","DF","TROF","TRDF"],
+  "Break 5on5":["TROF","TRDF"], "HC 4on5":["OF","DF"], "HC 5on4":["OF","DF"], "HC 1on2":["OF","DF"],
+  "FC 1on2":["TROF","TRDF"], "First to X points game":["GP"],
+  "BOB":["OF","GP"], "SOB":["OF","GP"], "HC 5-0 Walk-through":["OF","GP"], "HC 5-0 Execution":["OF","GP"]
+};
+let purposeMap = JSON.parse(JSON.stringify(DEFAULT_PURPOSE_MAP));
+function purposesOf(tag){ return (purposeMap[tag] || []).slice(); }
+
+function badgeEl(code){
+  const p = PURPOSE_BY_CODE[code];
+  const b = document.createElement('span');
+  b.className = 'pb';
+  b.textContent = p.code;
+  b.style.background = p.color;
+  return b;
+}
+function badgesEl(codes, showAdd){
+  const wrap = document.createElement('span');
+  wrap.className = 'badges';
+  sortCodes(codes).forEach(c => wrap.appendChild(badgeEl(c)));
+  if(!codes.length && showAdd){
+    const a = document.createElement('span');
+    a.className = 'pb-add no-export';
+    a.textContent = '＋カテゴリー';
+    wrap.appendChild(a);
+  }
+  return wrap;
+}
+function renderPicker(container, selected){
+  const set = new Set(selected);
+  container.innerHTML = '';
+  PURPOSES.forEach(p=>{
+    const b = document.createElement('div');
+    b.className = 'pp' + (set.has(p.code) ? ' on' : '');
+    b.textContent = p.label;
+    b.style.setProperty('--pc', p.color);
+    b.addEventListener('click', ()=>{
+      if(set.has(p.code)){ set.delete(p.code); b.classList.remove('on'); }
+      else { set.add(p.code); b.classList.add('on'); }
+    });
+    container.appendChild(b);
+  });
+  return ()=> sortCodes(Array.from(set));
+}
+
 const DEFAULT_TAGS = TAG_GROUPS.flatMap(g => g.tags);
 const ORIGINAL_GROUPS = TAG_GROUPS.map(g => ({ name: g.name, color: g.color, tags: g.tags.slice() }));
 
@@ -235,12 +362,14 @@ function addTagToGroup(tag, groupName){
   if(g) g.tags.push(tag);
 }
 function removeTagFromGroups(tag){
+  delete purposeMap[tag];
   TAG_GROUPS.forEach(g=>{
     const i = g.tags.indexOf(tag);
     if(i > -1) g.tags.splice(i,1);
   });
 }
 function renameTagInGroups(oldTag, newTag){
+  if(oldTag !== newTag && purposeMap[oldTag]){ purposeMap[newTag] = purposeMap[oldTag]; delete purposeMap[oldTag]; }
   TAG_GROUPS.forEach(g=>{
     const i = g.tags.indexOf(oldTag);
     if(i > -1) g.tags[i] = newTag;
@@ -256,17 +385,21 @@ function slugify(name){
   return 'grp-' + name.replace(/[^a-zA-Z0-9\u3040-\u30ff\u4e00-\u9faf]+/g,'');
 }
 
-const STORAGE_KEY = 'bjPracticeMenuTags_bja';
+const STORAGE_KEY = 'bjPracticeMenuTags_bja_purpose';
+const LEGACY_STORAGE_KEY = 'bjPracticeMenuTags_bja'; // 従来版で登録したタグを引き継ぐ
+const PURPOSE_KEY = 'bjPracticeMenuPurposes_bja';
 
 let presetTags = DEFAULT_TAGS.slice();
-let sequence = []; // array of {id, text}
+let sequence = []; // array of {id, text, purposes}
 let seqCounter = 0;
 let sortableInstance = null;
 let paletteSortable = null;
 
 function loadTags(){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const praw = localStorage.getItem(PURPOSE_KEY);
+    if(praw){ purposeMap = Object.assign(purposeMap, JSON.parse(praw)); }
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if(raw){
       const saved = JSON.parse(raw);
       saved.forEach(sg=>{
@@ -285,6 +418,7 @@ function saveTags(){
   try{
     const data = TAG_GROUPS.map(g => ({ name: g.name, tags: g.tags.slice() }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(PURPOSE_KEY, JSON.stringify(purposeMap));
   }catch(e){ /* 保存できない場合はそのまま(セッション内のみ)続行します */ }
 }
 
@@ -389,7 +523,7 @@ function renderPaletteChips(){
 }
 
 function addToSequence(text){
-  sequence.push({id: 'seq'+(seqCounter++), text});
+  sequence.push({id: 'seq'+(seqCounter++), text, purposes: purposesOf(text)});
   renderSequence();
 }
 
@@ -414,10 +548,17 @@ function renderSequence(){
       sequence = sequence.filter(s=>s.id !== item.id);
       renderSequence();
     });
-    li.appendChild(span);
+    const left = document.createElement('span');
+    left.className = 'txt';
+    left.appendChild(span);
+    span.className = '';
+    left.appendChild(badgesEl(item.purposes || [], true));
+    li.addEventListener('click', ()=> openSheet({ mode:'seq', item }));
+    li.appendChild(left);
     li.appendChild(del);
     list.appendChild(li);
   });
+  renderSummary();
 
   if(sortableInstance){ sortableInstance.destroy(); }
   sortableInstance = new Sortable(list, {
@@ -432,12 +573,101 @@ function renderSequence(){
   });
 }
 
+function renderSummary(){
+  const box = document.getElementById('purposeSummary');
+  if(!sequence.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'block';
+  const counts = {};
+  PURPOSES.forEach(p => counts[p.code] = 0);
+  sequence.forEach(s => (s.purposes||[]).forEach(c => { if(c in counts) counts[c]++; }));
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+
+  box.innerHTML = '';
+  const t = document.createElement('div');
+  t.className = 'ps-title';
+  t.textContent = '強化ポイント（該当メニュー数）';
+  box.appendChild(t);
+
+  const bar = document.createElement('div');
+  bar.className = 'ps-bar';
+  if(total){
+    PURPOSES.forEach(p=>{
+      if(!counts[p.code]) return;
+      const seg = document.createElement('span');
+      seg.style.width = (counts[p.code]/total*100) + '%';
+      seg.style.background = p.color;
+      bar.appendChild(seg);
+    });
+  }
+  box.appendChild(bar);
+
+  const lg = document.createElement('div');
+  lg.className = 'ps-legend';
+  PURPOSES.forEach(p=>{
+    const it = document.createElement('div');
+    it.className = 'ps-item' + (counts[p.code] ? '' : ' zero');
+    const dot = document.createElement('span'); dot.className = 'ps-dot'; dot.style.background = p.color;
+    const nm = document.createElement('span'); nm.className = 'ps-name'; nm.textContent = p.label;
+    const num = document.createElement('span'); num.className = 'ps-num'; num.textContent = counts[p.code];
+    it.appendChild(dot); it.appendChild(nm); it.appendChild(num);
+    lg.appendChild(it);
+  });
+  box.appendChild(lg);
+}
+
+function renderLegend(){
+  const row = document.getElementById('legendRow');
+  row.innerHTML = '';
+  PURPOSES.forEach(p=>{
+    const it = document.createElement('span');
+    it.className = 'lg';
+    it.appendChild(badgeEl(p.code));
+    if(p.label !== p.code){ const s = document.createElement('span'); s.textContent = p.label; it.appendChild(s); }
+    row.appendChild(it);
+  });
+}
+
+// ---------- カテゴリー選択シート ----------
+let sheetCtx = null, sheetGetter = null;
+function openSheet(ctx){
+  sheetCtx = ctx;
+  const tag = ctx.mode === 'seq' ? ctx.item.text : ctx.tag;
+  const current = ctx.mode === 'seq' ? (ctx.item.purposes || []) : purposesOf(tag);
+  document.getElementById('sheetTitle').textContent = tag;
+  sheetGetter = renderPicker(document.getElementById('sheetPicker'), current);
+  document.getElementById('sheetSaveDefaultRow').style.display = ctx.mode === 'seq' ? 'flex' : 'none';
+  document.getElementById('sheetSaveDefault').checked = true;
+  document.getElementById('purposeSheet').classList.add('show');
+}
+function closeSheet(){ document.getElementById('purposeSheet').classList.remove('show'); sheetCtx = null; }
+document.getElementById('sheetCancel').addEventListener('click', closeSheet);
+document.getElementById('purposeSheet').addEventListener('click', (e)=>{ if(e.target.id === 'purposeSheet') closeSheet(); });
+document.getElementById('sheetOk').addEventListener('click', ()=>{
+  if(!sheetCtx) return;
+  const codes = sheetGetter();
+  if(sheetCtx.mode === 'seq'){
+    sheetCtx.item.purposes = codes;
+    if(document.getElementById('sheetSaveDefault').checked){
+      purposeMap[sheetCtx.item.text] = codes.slice();
+      saveTags();
+      renderTagList();
+    }
+    renderSequence();
+  }else{
+    purposeMap[sheetCtx.tag] = codes.slice();
+    saveTags();
+    renderTagList();
+  }
+  closeSheet();
+});
+
 document.getElementById('clearBtn').addEventListener('click', ()=>{
   if(sequence.length && !confirm('今日のメニューをすべて削除しますか？')) return;
   sequence = [];
   renderSequence();
 });
 
+let newTagPurposeGetter = null;
 function registerNewTag(inputEl, categoryEl){
   const val = inputEl.value.trim();
   const category = categoryEl.value;
@@ -448,6 +678,8 @@ function registerNewTag(inputEl, categoryEl){
   }
   presetTags.push(val);
   addTagToGroup(val, category);
+  purposeMap[val] = newTagPurposeGetter ? newTagPurposeGetter() : [];
+  newTagPurposeGetter = renderPicker(document.getElementById('newTagPurposes'), []);
   inputEl.value = '';
   saveTags();
   renderPalette();
@@ -561,8 +793,17 @@ function renderTagList(){
       renderPalette();
       renderTagList();
     });
-    li.appendChild(span);
+    const main = document.createElement('div');
+    main.className = 'tagmain';
+    main.appendChild(span);
+    main.appendChild(badgesEl(purposesOf(tag), false));
+    const purBtn = document.createElement('button');
+    purBtn.className = 'icnbtn';
+    purBtn.textContent = '強化';
+    purBtn.addEventListener('click', ()=> openSheet({ mode:'tag', tag }));
+    li.appendChild(main);
     li.appendChild(catTag);
+    li.appendChild(purBtn);
     li.appendChild(editBtn);
     li.appendChild(delBtn);
     list.appendChild(li);
@@ -575,6 +816,7 @@ document.getElementById('resetTagsBtn').addEventListener('click', ()=>{
   TAG_GROUPS.length = 0;
   ORIGINAL_GROUPS.forEach(g => TAG_GROUPS.push({ name:g.name, color:g.color, tags:g.tags.slice() }));
   presetTags = DEFAULT_TAGS.slice();
+  purposeMap = JSON.parse(JSON.stringify(DEFAULT_PURPOSE_MAP));
   currentGroup = null;
   saveTags();
   renderPalette();
@@ -600,6 +842,8 @@ function setDefaultTitle(){
   titleEl.value = `${d.getMonth()+1}/${d.getDate()}(${days[d.getDay()]}) Practice Menu`;
 }
 
+renderLegend();
+newTagPurposeGetter = renderPicker(document.getElementById('newTagPurposes'), []);
 renderSequence();
 loadTags();
 setDefaultTitle();
