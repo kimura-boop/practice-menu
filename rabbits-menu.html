@@ -104,7 +104,11 @@
   .btn{flex:1; padding:13px 0; border-radius:11px; border:none; font-size:14.5px; font-weight:800; cursor:pointer;}
   .btn-primary{background:var(--orange); color:#fff;}
   .btn-primary:active{background:var(--orange-dark);}
-  .btn-ghost{background:var(--court-2); color:var(--ink); border:1px solid var(--line); flex:0 0 84px;}
+  .btn-ghost{background:var(--court-2); color:var(--ink); border:1px solid var(--line); flex:0 0 72px;}
+  .btn-outline{background:var(--court-2); color:var(--orange); border:1.5px solid var(--orange);}
+  .btn-outline:active{background:var(--orange); color:#fff;}
+  .actionbar .btn{font-size:13.5px;}
+  #previewImg.print{background:#fff; border-radius:2px;}
 
   /* --- Tag management view --- */
   .taginput-row{display:flex; flex-direction:column; gap:8px; margin-bottom:16px;}
@@ -189,13 +193,14 @@
 
 <div class="actionbar" id="builderBar">
   <button class="btn btn-ghost" id="clearBtn">クリア</button>
-  <button class="btn btn-primary" id="exportBtn">画像として保存</button>
+  <button class="btn btn-primary" id="exportBtn">画像で保存</button>
+  <button class="btn btn-outline" id="printBtn">印刷用に保存</button>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <div id="previewOverlay">
-  <div class="previewHint">画像を<b>長押し</b>して「写真に追加」を選ぶとカメラロールに保存されます</div>
+  <div class="previewHint" id="previewHint">画像を<b>長押し</b>して「写真に追加」を選ぶとカメラロールに保存されます</div>
   <img id="previewImg" alt="練習メニュー画像" />
   <button id="closePreviewBtn">閉じる</button>
 </div>
@@ -462,24 +467,60 @@ document.getElementById('newTagInput2').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ document.getElementById('addTagBtn2').click(); }
 });
 
-document.getElementById('exportBtn').addEventListener('click', async ()=>{
+const HINT_NORMAL = '画像を<b>長押し</b>して「写真に追加」を選ぶとカメラロールに保存されます';
+const HINT_PRINT = 'A5用紙（横向き）の<b>左半分</b>にメニューが入る印刷用画像です。<br>画像を<b>長押し</b>して保存し、A5・横向き・「用紙に合わせる」で印刷してください';
+
+// A5横向き 210×148mm を 300dpi で作成
+const A5_W = 2480, A5_H = 1748, MM = 300/25.4;
+
+async function captureCard(bg){
   const card = document.getElementById('exportCard');
+  return await html2canvas(card, {
+    backgroundColor: bg,
+    scale: 3,
+    ignoreElements: (el)=> el.classList && el.classList.contains('no-export')
+  });
+}
+
+function makePrintCanvas(cardCanvas){
+  const out = document.createElement('canvas');
+  out.width = A5_W; out.height = A5_H;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, A5_W, A5_H);
+  const margin = Math.round(8 * MM);            // 用紙端からの余白 8mm
+  const areaW = A5_W/2 - margin*2;               // 左半分（105mm）の内側
+  const areaH = A5_H - margin*2;
+  const k = Math.min(areaW / cardCanvas.width, areaH / cardCanvas.height);
+  const w = Math.round(cardCanvas.width * k), h = Math.round(cardCanvas.height * k);
+  const x = Math.round(margin + (areaW - w)/2);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(cardCanvas, x, margin, w, h);
+  return out;
+}
+
+async function runExport(mode){
   if(sequence.length === 0){
     showToast('タグを1つ以上追加してください');
     return;
   }
-  const btn = document.getElementById('exportBtn');
+  const btn = document.getElementById(mode === 'print' ? 'printBtn' : 'exportBtn');
   const original = btn.textContent;
   btn.textContent = '作成中...';
   btn.disabled = true;
   try{
-    const canvas = await html2canvas(card, {
-      backgroundColor: '#f4f2ec',
-      scale: 3,
-      ignoreElements: (el)=> el.classList && el.classList.contains('no-export')
-    });
-    const dataUrl = canvas.toDataURL('image/png');
-    document.getElementById('previewImg').src = dataUrl;
+    const img = document.getElementById('previewImg');
+    if(mode === 'print'){
+      const cardCanvas = await captureCard('#ffffff');
+      img.src = makePrintCanvas(cardCanvas).toDataURL('image/png');
+      img.classList.add('print');
+      document.getElementById('previewHint').innerHTML = HINT_PRINT;
+    }else{
+      const canvas = await captureCard('#f4f2ec');
+      img.src = canvas.toDataURL('image/png');
+      img.classList.remove('print');
+      document.getElementById('previewHint').innerHTML = HINT_NORMAL;
+    }
     document.getElementById('previewOverlay').classList.add('show');
   }catch(e){
     showToast('画像の作成に失敗しました');
@@ -487,7 +528,10 @@ document.getElementById('exportBtn').addEventListener('click', async ()=>{
     btn.textContent = original;
     btn.disabled = false;
   }
-});
+}
+
+document.getElementById('exportBtn').addEventListener('click', ()=> runExport('normal'));
+document.getElementById('printBtn').addEventListener('click', ()=> runExport('print'));
 
 document.getElementById('closePreviewBtn').addEventListener('click', ()=>{
   document.getElementById('previewOverlay').classList.remove('show');
