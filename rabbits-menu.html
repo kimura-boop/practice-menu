@@ -468,18 +468,25 @@ document.getElementById('newTagInput2').addEventListener('keydown', (e)=>{
 });
 
 const HINT_NORMAL = '画像を<b>長押し</b>して「写真に追加」を選ぶとカメラロールに保存されます';
-const HINT_PRINT = 'A5用紙（横向き）の<b>左半分</b>にメニューが入る印刷用画像です。<br>画像を<b>長押し</b>して保存し、A5・横向き・「用紙に合わせる」で印刷してください';
+const HINT_PRINT = 'A5用紙（縦向き）の<b>左半分</b>にメニューが入る印刷用画像です。<br>画像を<b>長押し</b>して保存し、A5・縦向き・「用紙に合わせる」で印刷してください';
 
-// A5横向き 210×148mm を 300dpi で作成
-const A5_W = 2480, A5_H = 1748, MM = 300/25.4;
+// A5縦向き 148×210mm を 300dpi で作成
+const A5_W = 1748, A5_H = 2480, MM = 300/25.4;
+const PRINT_CARD_WIDTH = 250; // 印刷用は細い幅で描画して文字を大きく保つ
 
-async function captureCard(bg){
+async function captureCard(bg, width){
   const card = document.getElementById('exportCard');
-  return await html2canvas(card, {
-    backgroundColor: bg,
-    scale: 3,
-    ignoreElements: (el)=> el.classList && el.classList.contains('no-export')
-  });
+  const prev = card.style.width;
+  if(width) card.style.width = width + 'px';
+  try{
+    return await html2canvas(card, {
+      backgroundColor: bg,
+      scale: 3,
+      ignoreElements: (el)=> el.classList && el.classList.contains('no-export')
+    });
+  }finally{
+    card.style.width = prev;
+  }
 }
 
 function makePrintCanvas(cardCanvas){
@@ -488,8 +495,8 @@ function makePrintCanvas(cardCanvas){
   const ctx = out.getContext('2d');
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, A5_W, A5_H);
-  const margin = Math.round(8 * MM);            // 用紙端からの余白 8mm
-  const areaW = A5_W/2 - margin*2;               // 左半分（105mm）の内側
+  const margin = Math.round(6 * MM);            // 用紙端からの余白 6mm
+  const areaW = A5_W/2 - margin*2;               // 左半分（74mm）の内側
   const areaH = A5_H - margin*2;
   const k = Math.min(areaW / cardCanvas.width, areaH / cardCanvas.height);
   const w = Math.round(cardCanvas.width * k), h = Math.round(cardCanvas.height * k);
@@ -511,7 +518,7 @@ async function runExport(mode){
   try{
     const img = document.getElementById('previewImg');
     if(mode === 'print'){
-      const cardCanvas = await captureCard('#ffffff');
+      const cardCanvas = await captureCard('#ffffff', PRINT_CARD_WIDTH);
       img.src = makePrintCanvas(cardCanvas).toDataURL('image/png');
       img.classList.add('print');
       document.getElementById('previewHint').innerHTML = HINT_PRINT;
