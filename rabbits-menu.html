@@ -217,18 +217,19 @@ const TAG_GROUPS = [
     "HC 4-0 Shooting","Zone attack shooting","FC Shooting Drill","Buzzer Beater","Lakers",
     "HC 4-0 Shooting (Double Team)","Shooting - Pairs of Two","Free throw","By-position practice",
     "Shallow Cut Paint Attack & Shot","Short Roll Paint Attack & Low Post",
-    "Pick•Re-Pick Shot & Paint Attack","Rim Run Duck-in & Low post","3men ①Slot ②Corner"
+    "Pick•Re-Pick Shot & Paint Attack","Rim Run Duck-in & Low post","3men ①Slot ②Corner",
+    "Short Roll Paint Attack","Pick•Re-Pick Shot & Attack","Ball Pick•Re-Pick Shot & Attack"
   ]},
   { name: "Defensive Skills", color: "var(--cat-def)", tags: [
     "Shiranui Shuffle","Sidekick","Box-out","Loose-ball","Mirror Drill","Pack Man",
     "Dash&Back","Peel switch","Run and Jump Switch","Pass Cut","Sticking",
-    "Help and Recovery","Shot Block","Post Defense","Black 1","Rim Run","Slip Front"
+    "Help and Recovery","Shot Block","Post Defense","Black 1","Black","Rim Run","Slip Front"
   ]},
   { name: "Competitive Drills", color: "var(--cat-comp)", tags: [
     "Jungle","Passing down","Paint 1on1","Contact 1on1","Closeout 1on1","Deny 1on1",
     "HC 1on1","FC 1on1","HC 2on2","FC 2on2","HC 3on3","FC 3on3","HC 4on4","Break 4on4",
     "HC 5on5","FC 5on5","Break 5on5","HC 4on5","HC 5on4","HC 1on2","FC 1on2",
-    "First to X points game","HC 5on5 Live OPP"
+    "First to X points game","HC 5on5 Live OPP","HC 5on5 Live OPP Sets","HC 5on5 Live OPP Sets/SLOB / BLOB"
   ]},
   { name: "Tactics", color: "var(--cat-tac)", tags: [
     "BOB","SOB","HC 5-0 Walk-through","HC 5-0 Execution","OPP Sets/SLOB / BLOB"
@@ -265,12 +266,14 @@ function slugify(name){
 }
 
 const STORAGE_KEY = 'bjPracticeMenuTags_rabbits';
-const TAGS_ADDED_FLAG = 'bjPracticeMenuTagsAdded_rabbits_202612';
+const TAGS_ADDED_FLAG = 'bjPracticeMenuTagsAdded_rabbits_202612b';
 const ADDED_TAGS_2026_12 = [
   "HC 4-0 Shooting (Double Team)","Shooting - Pairs of Two","Free throw","By-position practice",
   "Shallow Cut Paint Attack & Shot","Short Roll Paint Attack & Low Post",
   "Pick•Re-Pick Shot & Paint Attack","Rim Run Duck-in & Low post","3men ①Slot ②Corner",
-  "HC 5on5 Live OPP","OPP Sets/SLOB / BLOB"
+  "HC 5on5 Live OPP","OPP Sets/SLOB / BLOB",
+  "Short Roll Paint Attack","Pick•Re-Pick Shot & Attack","Ball Pick•Re-Pick Shot & Attack",
+  "Black","HC 5on5 Live OPP Sets","HC 5on5 Live OPP Sets/SLOB / BLOB"
 ];
 
 let presetTags = DEFAULT_TAGS.slice();
